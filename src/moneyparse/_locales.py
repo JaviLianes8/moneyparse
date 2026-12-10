@@ -175,7 +175,7 @@ def get_locale(tag: str) -> Locale:
     key = tag.strip().replace("_", "-").lower()
     found = _BY_TAG.get(key) or (_BY_LANGUAGE.get(key) if "-" not in key else None)
     if found is None:
-        raise UnknownLocaleError(f"no CLDR data embedded for locale {tag!r}")
+        raise UnknownLocaleError("no CLDR data embedded for this locale")
     return found
 
 

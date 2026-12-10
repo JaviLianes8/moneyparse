@@ -54,9 +54,9 @@ def peel(text: str, *, magnitude: bool) -> Peeled:
         _peel_currency(out)
     signs += _peel_sign(out)
     if signs > 1:
-        raise MoneyParseError(f"more than one sign in {text!r}")
+        raise MoneyParseError("more than one sign in amount")
     if len(out.codes) + len(out.symbols) > 2:
-        raise MoneyParseError(f"too many currency markers in {text!r}")
+        raise MoneyParseError("too many currency markers in amount")
     return out
 
 

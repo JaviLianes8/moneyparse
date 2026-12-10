@@ -56,7 +56,7 @@ def get_currency(code: str | int) -> Currency:
         UnknownCurrencyError: The code is not in the embedded table.
     """
     if isinstance(code, bool) or not isinstance(code, (int, str)):
-        raise UnknownCurrencyError(f"unknown ISO 4217 currency: {code!r}")
+        raise UnknownCurrencyError("unknown ISO 4217 currency")
     if isinstance(code, int):
         found = _BY_NUMERIC.get(f"{code:03d}") if 0 <= code <= 999 else None
     else:
@@ -66,7 +66,7 @@ def get_currency(code: str | int) -> Currency:
         else:
             found = _BY_CODE.get(key.upper())
     if found is None:
-        raise UnknownCurrencyError(f"unknown ISO 4217 currency: {code!r}")
+        raise UnknownCurrencyError("unknown ISO 4217 currency")
     return found
 
 

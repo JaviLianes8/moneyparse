@@ -21,9 +21,9 @@ def _to_decimal(value: object) -> Decimal:
     try:
         number = Decimal(value)
     except InvalidOperation:
-        raise MoneyError(f"not a decimal amount: {value!r}") from None
+        raise MoneyError("not a decimal amount") from None
     if not number.is_finite():
-        raise MoneyError(f"amount must be finite, got {value!r}")
+        raise MoneyError("amount must be finite")
     return number
 
 
@@ -54,7 +54,7 @@ class Money:
         object.__setattr__(self, "amount", _to_decimal(self.amount))
         if self.currency is not None:
             if not isinstance(self.currency, str) or self.currency.isdigit():
-                raise MoneyError(f"currency must be an alphabetic ISO code: {self.currency!r}")
+                raise MoneyError("currency must be an alphabetic ISO code")
             object.__setattr__(self, "currency", get_currency(self.currency).code)
 
     def _same(self, other: object, op: str) -> Money:
@@ -82,7 +82,7 @@ class Money:
 
     def __mul__(self, factor: Scalar) -> Money:
         if isinstance(factor, bool) or not isinstance(factor, (int, Decimal)):
-            raise TypeError(f"Money can only be multiplied by int or Decimal, not {factor!r}")
+            raise TypeError("Money can only be multiplied by int or Decimal")
         return Money(exact(lambda: self.amount * factor), self.currency)
 
     __rmul__ = __mul__
@@ -139,7 +139,7 @@ class Money:
         """
         places = self._places()
         if not fits(self.amount, places):
-            raise MinorUnitError(f"{self} is not a whole number of minor units")
+            raise MinorUnitError("amount is not a whole number of minor units")
         return int(quantize(self.amount, places).scaleb(places, _WIDE))
 
     @classmethod

@@ -56,11 +56,11 @@ def parse_number(
     if not strict_fillers:
         text = "".join(char for char in text if char not in FILLERS)
     if decimal is None:
-        decimal, group = _detect(text, raw)
-    return _build(text, decimal, group, indian, raw)
+        decimal, group = _detect(text)
+    return _build(text, decimal, group, indian)
 
 
-def _detect(text: str, raw: str) -> tuple[str | None, str | None]:
+def _detect(text: str) -> tuple[str | None, str | None]:
     commas, dots = text.count(","), text.count(".")
     if commas and dots:
         decimal = "," if text.rfind(",") > text.rfind(".") else "."
@@ -77,31 +77,31 @@ def _detect(text: str, raw: str) -> tuple[str | None, str | None]:
     if filler_grouped or len(after) != 3 or not head or head == "0" or len(head) > 3:
         return sep, other
     raise AmbiguousSeparatorError(
-        f"ambiguous separator in {raw.strip()!r}: {head}{sep}{after} may group thousands "
+        f"ambiguous separator {sep!r}: it may group thousands "
         "or mark decimals; pass locale= or decimal=",
         separator=sep,
     )
 
 
-def _build(text: str, decimal: str | None, group: str | None, indian: bool, raw: str) -> Decimal:
+def _build(text: str, decimal: str | None, group: str | None, indian: bool) -> Decimal:
     if decimal is not None and text.count(decimal) > 1:
-        raise MoneyParseError(f"more than one decimal separator in {raw!r}")
+        raise MoneyParseError("more than one decimal separator")
     integer, _, fraction = text.partition(decimal) if decimal else (text, "", "")
     if fraction and not fraction.isdigit():
         raise MoneyParseError(
-            f"not a numeric money value: {raw!r} (digits must follow the decimal "
+            "not a numeric money value (digits must follow the decimal "
             f"separator {decimal!r}; check locale= or decimal=)"
         )
-    digits = _ungroup(integer, group, indian, raw)
+    digits = _ungroup(integer, group, indian)
     if not digits and not fraction:
-        raise MoneyParseError(f"not a numeric money value: {raw!r}")
+        raise MoneyParseError("not a numeric money value")
     try:
         return Decimal(f"{digits or '0'}.{fraction}" if fraction else digits)
     except InvalidOperation:
-        raise MoneyParseError(f"not a numeric money value: {raw!r}") from None
+        raise MoneyParseError("not a numeric money value") from None
 
 
-def _ungroup(integer: str, group: str | None, indian: bool, raw: str) -> str:
+def _ungroup(integer: str, group: str | None, indian: bool) -> str:
     separators = {char for char in integer if not char.isdigit()}
     if not separators:
         return integer
@@ -109,14 +109,14 @@ def _ungroup(integer: str, group: str | None, indian: bool, raw: str) -> str:
     stray = separators - allowed
     if stray and all(char in ".," for char in stray):
         raise MoneyParseError(
-            f"unexpected {''.join(sorted(stray))!r} in {raw!r}: the grouping separator "
+            f"unexpected {''.join(sorted(stray))!r}: the grouping separator "
             f"here is {group!r}; check locale= or decimal="
         )
     if len(separators) > 1 or stray:
-        raise MoneyParseError(f"not a numeric money value: {raw!r}")
+        raise MoneyParseError("not a numeric money value")
     groups = integer.split(separators.pop())
     if not _well_grouped(groups) and not (indian and _lakh_grouped(groups)):
-        raise MoneyParseError(f"invalid digit grouping in {raw!r}")
+        raise MoneyParseError("invalid digit grouping")
     return "".join(groups)
 
 

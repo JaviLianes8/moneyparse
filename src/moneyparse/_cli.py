@@ -128,7 +128,7 @@ def _cmd_format(args: argparse.Namespace) -> str:
     try:
         amount = Decimal(args.amount)
     except InvalidOperation:
-        raise MoneyError(f"not a decimal amount: {args.amount!r}") from None
+        raise MoneyError("not a decimal amount") from None
     return format_money(
         amount,
         args.currency,
