@@ -10,7 +10,7 @@ from decimal import Decimal, InvalidOperation
 from typing import Any
 
 from . import __version__
-from ._cli_io import Parser, run_command
+from ._cli_io import Parser, VersionAction, run_command
 from ._currencies import currencies, get_currency
 from ._engine import parse
 from ._errors import MoneyError
@@ -54,7 +54,13 @@ def _build_parser() -> argparse.ArgumentParser:
         epilog=_EXAMPLES,
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
-    parser.add_argument("--version", action="version", version=f"moneyparse {__version__}")
+    parser.add_argument(
+        "--version",
+        action=VersionAction,
+        nargs=0,
+        const=f"moneyparse {__version__}",
+        help="show the version and exit",
+    )
     commands = parser.add_subparsers(
         dest="command", required=True, metavar="COMMAND", parser_class=Parser
     )
@@ -158,10 +164,7 @@ _COMMANDS = {"parse": _cmd_parse, "find": _cmd_find, "format": _cmd_format}
 
 def main(argv: Sequence[str] | None = None) -> int:
     """Run the command line and return the exit code (0 success, 1 error)."""
-    arguments = sys.argv[1:] if argv is None else argv
-    if sys.stdout is None and arguments and arguments[0] == "--version":
-        return 1
-    args = _build_parser().parse_args(arguments)
+    args = _build_parser().parse_args(argv)
     handler = _COMMANDS.get(args.command, _cmd_currency)
     try:
         output = handler(args)

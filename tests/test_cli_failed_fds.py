@@ -6,7 +6,9 @@ from pathlib import Path
 import pytest
 
 
-@pytest.mark.parametrize("args", [("--help",), ("parse", "EUR 1.25"), ("find",)])
+@pytest.mark.parametrize(
+    "args", [("--help",), ("--version",), ("--ver",), ("--vers",), ("parse", "EUR 1.25"), ("find",)]
+)
 @pytest.mark.parametrize("unbuffered", [False, True])
 def test_closed_stdout_reader_uses_status_one(args: tuple[str, ...], unbuffered: bool) -> None:
     reader, writer = os.pipe()
@@ -47,6 +49,8 @@ def test_stdout_full_uses_status_one() -> None:
         ("stderr", ("parse", "unparseable"), b""),
         ("stdout", ("--help",), b""),
         ("stdout", ("--version",), b""),
+        ("stdout", ("--ver",), b""),
+        ("stdout", ("--vers",), b""),
     ],
 )
 def test_missing_stream_does_not_fall_back_to_another(
@@ -121,3 +125,33 @@ def test_direct_main_preserves_caller_stream_settings(monkeypatch: pytest.Monkey
         monkeypatch.setattr(sys, name, stream)
     assert main(["find", "--json"]) == 0
     assert all(stream.encoding == "ascii" and not stream.closed for stream in streams)
+
+
+@pytest.mark.parametrize("option", ["--version", "--ver", "--vers"])
+def test_version_and_abbreviations_write_only_to_stdout(option: str) -> None:
+    result = subprocess.run(
+        [sys.executable, "-m", "moneyparse", option],
+        capture_output=True,
+        env={**os.environ, "PYTHONPATH": "src"},
+        check=False,
+        timeout=10,
+    )
+    assert result.returncode == 0
+    assert result.stdout.splitlines() == [b"moneyparse 1.0.0"]
+    assert result.stderr == b""
+
+
+def test_empty_find_does_not_require_stdout() -> None:
+    script = (
+        "import sys; sys.stdout = None; "
+        "from moneyparse._cli import entrypoint; sys.exit(entrypoint())"
+    )
+    result = subprocess.run(
+        [sys.executable, "-c", script, "find"],
+        input=b"no amount here",
+        capture_output=True,
+        env={**os.environ, "PYTHONPATH": "src"},
+        check=False,
+        timeout=10,
+    )
+    assert (result.returncode, result.stdout, result.stderr) == (0, b"", b"")

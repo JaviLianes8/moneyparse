@@ -34,6 +34,22 @@ class Parser(argparse.ArgumentParser):
         super().print_help(file)
 
 
+class VersionAction(argparse.Action):
+    """Report the version on stdout, never falling back to argparse's stderr."""
+
+    def __call__(
+        self,
+        parser: argparse.ArgumentParser,
+        namespace: argparse.Namespace,
+        values: object,
+        option_string: str | None = None,
+    ) -> None:
+        if sys.stdout is None:
+            raise OSError("standard output is unavailable")
+        print(self.const, file=sys.stdout)
+        parser.exit()
+
+
 def _discard_failed_output(stream: TextIO) -> None:
     # CPython retries a failed buffered flush at shutdown and otherwise exits 120.
     # This runs only for a failing stream owned by the command-line process.
