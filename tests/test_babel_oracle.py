@@ -12,7 +12,7 @@ from decimal import Decimal
 
 import pytest
 
-from moneyparse import get_currency, get_locale, locales, parse
+from moneyparse import get_locale, locales, parse
 
 numbers = pytest.importorskip("babel.numbers")
 
@@ -21,7 +21,8 @@ AMOUNTS = ("0", "3", "-3", "1234.5", "-1234.5", "1234567.891", "-98765432.1")
 
 
 def _quantized(raw: str, code: str) -> Decimal:
-    units = get_currency(code).minor_units or 0
+    # Babel formats with CLDR display precision, not ISO accounting minor units.
+    units = numbers.get_currency_precision(code)
     return Decimal(raw).quantize(Decimal(1).scaleb(-units))
 
 
