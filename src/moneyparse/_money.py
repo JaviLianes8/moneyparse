@@ -150,7 +150,8 @@ class Money:
         digits = get_currency(currency).minor_units
         if digits is None:
             raise MinorUnitError(f"{currency} has no minor unit")
-        return cls(Decimal(units).scaleb(-digits, _WIDE), currency)
+        amount = Decimal(units)
+        return cls(exact(lambda: amount.scaleb(-digits)), currency)
 
     def allocate(self, ratios: Sequence[int]) -> tuple[Money, ...]:
         """Split into parts proportional to ``ratios`` without losing a minor unit.
@@ -163,11 +164,12 @@ class Money:
         """
         if not ratios or any(isinstance(r, bool) or not isinstance(r, int) for r in ratios):
             raise TypeError("ratios must be a non-empty sequence of ints")
-        if any(r < 0 for r in ratios) or sum(ratios) == 0:
+        weight = sum(ratios)
+        if any(r < 0 for r in ratios) or weight == 0:
             raise ValueError("ratios must be non-negative and not all zero")
         total = self.quantize().to_minor()
         sign = -1 if total < 0 else 1
-        shares = [abs(total) * r // sum(ratios) for r in ratios]
+        shares = [abs(total) * r // weight for r in ratios]
         receivers = [index for index, ratio in enumerate(ratios) if ratio]
         for index in receivers[: abs(total) - sum(shares)]:
             shares[index] += 1
