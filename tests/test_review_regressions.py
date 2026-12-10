@@ -77,7 +77,7 @@ def test_cli_reports_huge_amounts_without_traceback(capsys: pytest.CaptureFixtur
 def test_sum_starts_from_zero() -> None:
     assert sum([Money("1.10", "EUR"), Money("2.20", "EUR")]) == Money("3.30", "EUR")
     with pytest.raises(TypeError):
-        _ = 1 + Money("1", "EUR")  # type: ignore[operator]
+        _ = 1 + Money("1", "EUR")
 
 
 def test_currency_named_twice_is_rejected() -> None:
