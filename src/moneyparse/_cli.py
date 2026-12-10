@@ -7,9 +7,10 @@ import json
 import sys
 from collections.abc import Sequence
 from decimal import Decimal, InvalidOperation
-from typing import Any, NoReturn
+from typing import Any
 
 from . import __version__
+from ._cli_io import Parser, run_command
 from ._currencies import currencies, get_currency
 from ._engine import parse
 from ._errors import MoneyError
@@ -34,14 +35,6 @@ Errors go to stderr and the exit code is 1.
 """
 
 
-class _Parser(argparse.ArgumentParser):
-    """Argument parser whose usage errors exit with 1, like every other error."""
-
-    def error(self, message: str) -> NoReturn:
-        self.print_usage(sys.stderr)
-        self.exit(1, f"{self.prog}: error: invalid arguments (see --help)\n")
-
-
 def _add_reading_options(sub: argparse.ArgumentParser) -> None:
     sub.add_argument("--locale", help="CLDR locale tag, e.g. de-DE, fr-FR, en-IN")
     sub.add_argument("--currency", help="ISO 4217 code: resolves '$', '¥', 'kr', fills a gap")
@@ -55,7 +48,7 @@ def _add_reading_options(sub: argparse.ArgumentParser) -> None:
 
 
 def _build_parser() -> argparse.ArgumentParser:
-    parser = _Parser(
+    parser = Parser(
         prog="moneyparse",
         description="Parse, find and format money amounts with exact decimals.",
         epilog=_EXAMPLES,
@@ -63,7 +56,7 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--version", action="version", version=f"moneyparse {__version__}")
     commands = parser.add_subparsers(
-        dest="command", required=True, metavar="COMMAND", parser_class=_Parser
+        dest="command", required=True, metavar="COMMAND", parser_class=Parser
     )
     p_parse = commands.add_parser("parse", help="parse one money string")
     p_parse.add_argument("text", help="the money string")
@@ -108,10 +101,14 @@ def _cmd_parse(args: argparse.Namespace) -> str:
 
 
 def _cmd_find(args: argparse.Namespace) -> str:
+    if sys.stdin is None:
+        raise MoneyError("standard input is unavailable")
     try:
         text = sys.stdin.read(_MAX_FIND_CHARS + 1)
     except UnicodeDecodeError:
         raise MoneyError("standard input is not valid UTF-8") from None
+    except (OSError, LookupError, ValueError):
+        raise MoneyError("standard input could not be read") from None
     if len(text) > _MAX_FIND_CHARS:
         raise MoneyError("standard input exceeds 1,000,000 characters")
     matches = find_money(
@@ -159,26 +156,26 @@ def _cmd_currency(args: argparse.Namespace) -> str:
 _COMMANDS = {"parse": _cmd_parse, "find": _cmd_find, "format": _cmd_format}
 
 
-def _utf8_streams() -> None:
-    for stream in (sys.stdin, sys.stdout, sys.stderr):
-        reconfigure = getattr(stream, "reconfigure", None)
-        if reconfigure is not None:
-            if stream is sys.stdin:
-                reconfigure(encoding="utf-8", errors="strict", newline="")
-            else:
-                reconfigure(encoding="utf-8")
-
-
 def main(argv: Sequence[str] | None = None) -> int:
     """Run the command line and return the exit code (0 success, 1 error)."""
-    _utf8_streams()
-    args = _build_parser().parse_args(argv)
+    arguments = sys.argv[1:] if argv is None else argv
+    if sys.stdout is None and arguments and arguments[0] == "--version":
+        return 1
+    args = _build_parser().parse_args(arguments)
     handler = _COMMANDS.get(args.command, _cmd_currency)
     try:
         output = handler(args)
     except (ValueError, TypeError) as error:
-        print(f"moneyparse: error: {error}", file=sys.stderr)
+        if sys.stderr is not None:
+            print(f"moneyparse: error: {error}", file=sys.stderr)
         return 1
     if output:
+        if sys.stdout is None:
+            return 1
         print(output)
     return 0
+
+
+def entrypoint() -> int:
+    """Run the installed command using the process-owned standard streams."""
+    return run_command(main)

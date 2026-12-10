@@ -31,7 +31,7 @@ dependencies = []
 dev = ["ruff", "mypy", "pytest", "build", "twine", "Babel", "hatchling"]
 
 [project.scripts]
-moneyparse = "moneyparse._cli:main"
+moneyparse = "moneyparse._cli:entrypoint"
 
 [project.urls]
 Homepage = "https://lianes8studio.com"
