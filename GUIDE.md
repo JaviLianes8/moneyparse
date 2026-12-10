@@ -201,5 +201,5 @@ moneyparse currency [CODE ...]
 
 `find` prints tab-separated `start end amount currency text` lines (or JSON). It accepts
 UTF-8 input of up to 1,000,000 characters, preserving original line endings in offsets.
-Output is UTF-8. Errors go to stderr with exit code 1; `python -m moneyparse` works
-too.
+Output is UTF-8. Errors exit with code 1, with diagnostics on stderr when it is
+available. `python -m moneyparse` works too.

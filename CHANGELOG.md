@@ -18,6 +18,8 @@ their 0.2 interfaces. The package has no runtime dependencies.
 - Splitting an amount across many recipients sums the allocation weights once.
 - The CLI preserves input offsets across CRLF, and rejects invalid UTF-8 or input
   above 1,000,000 characters without reporting their contents.
+- The CLI exits with status 1 when a required standard stream is unavailable or
+  a write or flush fails. It does not send output or diagnostics to a different stream.
 - The two ambiguity exceptions retain their type and fields when pickled.
 
 ## [0.2.0] - 2026-10-12

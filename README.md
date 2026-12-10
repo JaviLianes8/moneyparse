@@ -61,7 +61,8 @@ moneyparse format 1234.5 --currency EUR --locale de-DE
 moneyparse currency KWD JPY CLF
 ```
 
-Errors go to stderr with exit code 1. `moneyparse --help` lists every option.
+Errors exit with code 1. Diagnostics go to stderr when it is available.
+`moneyparse --help` lists every option.
 
 ## Learn more
 
