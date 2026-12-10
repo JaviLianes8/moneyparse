@@ -6,6 +6,22 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-10
+
+The public parser, formatter, currency tables and minor-unit arithmetic retain
+their 0.2 interfaces. The package has no runtime dependencies.
+
+- `Money.from_minor` rejects integers outside its 10,000-digit precision rather
+  than silently losing the last digit.
+- Rejected amounts, locale tags and currency codes no longer appear in parser
+  diagnostics. Errors retain their existing exception types.
+- Splitting an amount across many recipients sums the allocation weights once.
+- The CLI preserves input offsets across CRLF, and rejects invalid UTF-8 or input
+  above 1,000,000 characters without reporting their contents.
+- The CLI exits with status 1 when a required standard stream is unavailable or
+  a write or flush fails. It does not send output or diagnostics to a different stream.
+- The two ambiguity exceptions retain their type and fields when pickled.
+
 ## [0.2.0] - 2026-10-12
 
 ### Added

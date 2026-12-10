@@ -21,9 +21,9 @@ def _to_decimal(value: object) -> Decimal:
     try:
         number = Decimal(value)
     except InvalidOperation:
-        raise MoneyError(f"not a decimal amount: {value!r}") from None
+        raise MoneyError("not a decimal amount") from None
     if not number.is_finite():
-        raise MoneyError(f"amount must be finite, got {value!r}")
+        raise MoneyError("amount must be finite")
     return number
 
 
@@ -50,12 +50,13 @@ class Money:
     amount: Decimal
     currency: str | None = None
 
-    def __post_init__(self) -> None:
-        object.__setattr__(self, "amount", _to_decimal(self.amount))
-        if self.currency is not None:
-            if not isinstance(self.currency, str) or self.currency.isdigit():
-                raise MoneyError(f"currency must be an alphabetic ISO code: {self.currency!r}")
-            object.__setattr__(self, "currency", get_currency(self.currency).code)
+    def __init__(self, amount: int | str | Decimal, currency: str | None = None) -> None:
+        object.__setattr__(self, "amount", _to_decimal(amount))
+        if currency is not None:
+            if not isinstance(currency, str) or currency.isdigit():
+                raise MoneyError("currency must be an alphabetic ISO code")
+            currency = get_currency(currency).code
+        object.__setattr__(self, "currency", currency)
 
     def _same(self, other: object, op: str) -> Money:
         if not isinstance(other, Money):
@@ -82,7 +83,7 @@ class Money:
 
     def __mul__(self, factor: Scalar) -> Money:
         if isinstance(factor, bool) or not isinstance(factor, (int, Decimal)):
-            raise TypeError(f"Money can only be multiplied by int or Decimal, not {factor!r}")
+            raise TypeError("Money can only be multiplied by int or Decimal")
         return Money(exact(lambda: self.amount * factor), self.currency)
 
     __rmul__ = __mul__
@@ -139,7 +140,7 @@ class Money:
         """
         places = self._places()
         if not fits(self.amount, places):
-            raise MinorUnitError(f"{self} is not a whole number of minor units")
+            raise MinorUnitError("amount is not a whole number of minor units")
         return int(quantize(self.amount, places).scaleb(places, _WIDE))
 
     @classmethod
@@ -150,7 +151,8 @@ class Money:
         digits = get_currency(currency).minor_units
         if digits is None:
             raise MinorUnitError(f"{currency} has no minor unit")
-        return cls(Decimal(units).scaleb(-digits, _WIDE), currency)
+        amount = Decimal(units)
+        return cls(exact(lambda: amount.scaleb(-digits)), currency)
 
     def allocate(self, ratios: Sequence[int]) -> tuple[Money, ...]:
         """Split into parts proportional to ``ratios`` without losing a minor unit.
@@ -163,11 +165,12 @@ class Money:
         """
         if not ratios or any(isinstance(r, bool) or not isinstance(r, int) for r in ratios):
             raise TypeError("ratios must be a non-empty sequence of ints")
-        if any(r < 0 for r in ratios) or sum(ratios) == 0:
+        weight = sum(ratios)
+        if any(r < 0 for r in ratios) or weight == 0:
             raise ValueError("ratios must be non-negative and not all zero")
         total = self.quantize().to_minor()
         sign = -1 if total < 0 else 1
-        shares = [abs(total) * r // sum(ratios) for r in ratios]
+        shares = [abs(total) * r // weight for r in ratios]
         receivers = [index for index, ratio in enumerate(ratios) if ratio]
         for index in receivers[: abs(total) - sum(shares)]:
             shares[index] += 1

@@ -61,6 +61,10 @@ class MoneyMatch:
         start: Index of the first character of the match in the searched text.
         end: Index one past the last character, so ``text[start:end]`` is the match.
         text: The matched substring.
+
+    >>> match, = find_money("fee: EUR 1.25")
+    >>> (match.start, match.end, match.text)
+    (5, 13, 'EUR 1.25')
     """
 
     money: Money

@@ -91,9 +91,9 @@ def parse(
     if peeled.negative:
         amount = amount.copy_negate()
     if require_currency and code is None:
-        raise MoneyParseError(f"no currency in {text!r}")
+        raise MoneyParseError("no currency in amount")
     if strict_minor and code is not None:
-        _check_minor(amount, code, text)
+        _check_minor(amount, code)
     return Money(amount, code)
 
 
@@ -102,7 +102,7 @@ def _separators(
 ) -> tuple[str | None, str | None]:
     for name, value in (("decimal", decimal), ("group", group)):
         if value is not None and (len(value) != 1 or value.isdigit() or value in "+-()"):
-            raise ValueError(f"{name} must be one non-digit character, got {value!r}")
+            raise ValueError(f"{name} must be one non-digit character")
     if decimal is not None and decimal == group:
         raise ValueError("decimal and group separators must differ")
     if decimal is None and group is not None:
@@ -178,9 +178,9 @@ def _scale(amount: Decimal, exponent: int) -> Decimal:
     return quantize(scaled, 0) if fits(scaled, 0) else scaled
 
 
-def _check_minor(amount: Decimal, code: str, text: str) -> None:
+def _check_minor(amount: Decimal, code: str) -> None:
     units = get_currency(code).minor_units
     if units is None:
         return
     if not fits(amount, units):
-        raise MinorUnitError(f"{text!r} has more precision than {code} allows ({units} digits)")
+        raise MinorUnitError(f"amount has more precision than {code} allows ({units} digits)")

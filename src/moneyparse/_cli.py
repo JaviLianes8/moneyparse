@@ -7,15 +7,18 @@ import json
 import sys
 from collections.abc import Sequence
 from decimal import Decimal, InvalidOperation
-from typing import Any, NoReturn
+from typing import Any
 
 from . import __version__
+from ._cli_io import Parser, VersionAction, run_command
 from ._currencies import currencies, get_currency
 from ._engine import parse
 from ._errors import MoneyError
 from ._find import find_money
 from ._format import format_money
 from ._money import Money
+
+_MAX_FIND_CHARS = 1_000_000
 
 _EXAMPLES = """\
 examples:
@@ -32,14 +35,6 @@ Errors go to stderr and the exit code is 1.
 """
 
 
-class _Parser(argparse.ArgumentParser):
-    """Argument parser whose usage errors exit with 1, like every other error."""
-
-    def error(self, message: str) -> NoReturn:
-        self.print_usage(sys.stderr)
-        self.exit(1, f"{self.prog}: error: {message}\n")
-
-
 def _add_reading_options(sub: argparse.ArgumentParser) -> None:
     sub.add_argument("--locale", help="CLDR locale tag, e.g. de-DE, fr-FR, en-IN")
     sub.add_argument("--currency", help="ISO 4217 code: resolves '$', '¥', 'kr', fills a gap")
@@ -53,15 +48,21 @@ def _add_reading_options(sub: argparse.ArgumentParser) -> None:
 
 
 def _build_parser() -> argparse.ArgumentParser:
-    parser = _Parser(
+    parser = Parser(
         prog="moneyparse",
         description="Parse, find and format money amounts with exact decimals.",
         epilog=_EXAMPLES,
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
-    parser.add_argument("--version", action="version", version=f"moneyparse {__version__}")
+    parser.add_argument(
+        "--version",
+        action=VersionAction,
+        nargs=0,
+        const=f"moneyparse {__version__}",
+        help="show the version and exit",
+    )
     commands = parser.add_subparsers(
-        dest="command", required=True, metavar="COMMAND", parser_class=_Parser
+        dest="command", required=True, metavar="COMMAND", parser_class=Parser
     )
     p_parse = commands.add_parser("parse", help="parse one money string")
     p_parse.add_argument("text", help="the money string")
@@ -106,8 +107,18 @@ def _cmd_parse(args: argparse.Namespace) -> str:
 
 
 def _cmd_find(args: argparse.Namespace) -> str:
+    if sys.stdin is None:
+        raise MoneyError("standard input is unavailable")
+    try:
+        text = sys.stdin.read(_MAX_FIND_CHARS + 1)
+    except UnicodeDecodeError:
+        raise MoneyError("standard input is not valid UTF-8") from None
+    except (OSError, LookupError, ValueError):
+        raise MoneyError("standard input could not be read") from None
+    if len(text) > _MAX_FIND_CHARS:
+        raise MoneyError("standard input exceeds 1,000,000 characters")
     matches = find_money(
-        sys.stdin.read(),
+        text,
         require_currency=not args.any,
         errors="skip" if args.skip_errors else "raise",
         **_reading(args),
@@ -128,7 +139,7 @@ def _cmd_format(args: argparse.Namespace) -> str:
     try:
         amount = Decimal(args.amount)
     except InvalidOperation:
-        raise MoneyError(f"not a decimal amount: {args.amount!r}") from None
+        raise MoneyError("not a decimal amount") from None
     return format_money(
         amount,
         args.currency,
@@ -151,23 +162,23 @@ def _cmd_currency(args: argparse.Namespace) -> str:
 _COMMANDS = {"parse": _cmd_parse, "find": _cmd_find, "format": _cmd_format}
 
 
-def _utf8_streams() -> None:
-    for stream in (sys.stdin, sys.stdout, sys.stderr):
-        reconfigure = getattr(stream, "reconfigure", None)
-        if reconfigure is not None:
-            reconfigure(encoding="utf-8")
-
-
 def main(argv: Sequence[str] | None = None) -> int:
     """Run the command line and return the exit code (0 success, 1 error)."""
-    _utf8_streams()
     args = _build_parser().parse_args(argv)
     handler = _COMMANDS.get(args.command, _cmd_currency)
     try:
         output = handler(args)
     except (ValueError, TypeError) as error:
-        print(f"moneyparse: error: {error}", file=sys.stderr)
+        if sys.stderr is not None:
+            print(f"moneyparse: error: {error}", file=sys.stderr)
         return 1
     if output:
+        if sys.stdout is None:
+            return 1
         print(output)
     return 0
+
+
+def entrypoint() -> int:
+    """Run the installed command using the process-owned standard streams."""
+    return run_command(main)

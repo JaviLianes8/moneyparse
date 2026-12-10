@@ -61,11 +61,12 @@ moneyparse format 1234.5 --currency EUR --locale de-DE
 moneyparse currency KWD JPY CLF
 ```
 
-Errors go to stderr with exit code 1. `moneyparse --help` lists every option.
+Errors exit with code 1. Diagnostics go to stderr when it is available.
+`moneyparse --help` lists every option.
 
 ## Learn more
 
-[GUIDE.md](GUIDE.md) covers every option: locales, explicit separators, negatives,
+[GUIDE.md](https://github.com/JaviLianes8/moneyparse/blob/main/GUIDE.md) covers every option: locales, explicit separators, negatives,
 magnitude suffixes, minor units, finding amounts in text, formatting, the `Money`
 type, the error hierarchy and where the data comes from.
 
@@ -79,19 +80,21 @@ parse_money("$1,234.56")  # (Decimal('1234.56'), 'USD')
 
 ## Why
 
-Amounts arrive as strings from invoices, spreadsheets, scraped pages and user input,
-in whatever locale wrote them. `py-moneyed` models money but does not parse locale
-strings; `babel` formats and parses numbers but is heavy, does not find amounts in
-text and leaves currency symbols to you; `price-parser` targets scraped text and
-returns floats, which lose cents. `moneyparse` turns money text into an exact
-`Decimal` plus its currency, refuses to guess, and writes it back.
+Use [price-parser](https://pypi.org/project/price-parser/) when you want to extract a price and keep the currency symbol as written. Its amount is a `Decimal`, too.
+Use `moneyparse` when you need an ISO currency code, a clear error for ambiguous input,
+or a round trip through a specific locale. For example, `parse("$12.50", locale="en-CA")`
+resolves the dollar sign to CAD; the same string without a currency or locale is ambiguous.
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT. See [LICENSE](https://github.com/JaviLianes8/moneyparse/blob/main/LICENSE).
 
 ## Links
 
 - Website: https://lianes8studio.com
 - GitHub: https://github.com/JaviLianes8
 - LinkedIn: https://www.linkedin.com/in/jlianes/
+
+[Changelog](https://github.com/JaviLianes8/moneyparse/blob/main/CHANGELOG.md)
+
+The currency codes, names and minor-unit facts come from [SIX List One](https://www.six-group.com/dam/download/financial-information/data-center/iso-currrency/lists/list-one.xml). The locale conventions are derived from [Unicode CLDR 48.2.3](https://github.com/unicode-org/cldr-json/tree/48.2.3) under the [Unicode License v3](https://github.com/JaviLianes8/moneyparse/blob/main/LICENSE-UNICODE).

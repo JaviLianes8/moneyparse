@@ -24,8 +24,7 @@ parse("12.50", currency="EUR")  # the hint fills a missing currency
 
 - **ISO 4217 codes**, before or after the number, any case: `USD 10`, `10 usd`.
 - **Unambiguous symbols**: `€`, `£` (GBP), `₹`, `₩` (KRW), `₽`, `₺`, `₪`, `R$`,
-  `CA$`, `US$`, `A$`, `zł`, `Kč`, `Ft`, `Rp`, `CHF`, `$US`, `£GB` and every other
-  symbol CLDR 48.2 uses in the embedded locales.
+  `CA$`, `US$`, `A$`, `zł`, `Kč`, `Ft`, `Rp`, `CHF`, `$US`, `£GB` among the symbols supported by the embedded locales.
 - **Ambiguous symbols**: `$`, `¥`, `￥`, `kr`, `kr.`, `Rs`, `Rs.`, `C$`. They resolve
   through, in order: the `currency=` hint (which must be one of the symbol's
   candidates), the locale's own symbols (`$` is USD in `de-DE`, CAD in `en-CA`), the
@@ -147,7 +146,8 @@ currency's minor units (KWD 3, JPY 0, CLF 4). Every output parses back with
 `Money(amount, currency=None)` is a frozen, hashable dataclass. `amount` accepts
 `int`, `str` or `Decimal` (never `float`), `currency` an ISO code (upper-cased).
 
-- `+`, `-` and comparisons need the same currency, else `CurrencyMismatchError`.
+- `+`, `-` and ordering require the same currency, otherwise they raise
+  `CurrencyMismatchError`. Equality between different currencies returns `False`.
 - `*` takes an `int` or `Decimal`; `-m`, `+m`, `abs(m)`, `bool(m)` work.
 - `quantize(rounding=ROUND_HALF_EVEN)` rounds to minor units.
 - `to_minor()` / `Money.from_minor(1234, "USD")` convert to and from integer cents.
@@ -175,6 +175,13 @@ ValueError
   `Currency(code, numeric, minor_units, name)`; `currencies()` lists all 178 active
   codes of ISO 4217 List One as published by SIX on 2026-09-17
   (`ISO4217_PUBLISHED`). Funds and metals with "N.A." minor units have `None`.
+
+```python
+from moneyparse import ISO4217_PUBLISHED
+
+assert ISO4217_PUBLISHED == "2026-09-17"
+```
+
 - `get_locale("de-CH")` returns the embedded CLDR 48.2 data; `locales()` lists the 33
   tags: cs-CZ, da-DK, de-AT, de-CH, de-DE, en-AU, en-CA, en-GB, en-IN, en-US, es-ES,
   es-MX, fi-FI, fr-CA, fr-CH, fr-FR, hi-IN, id-ID, it-CH, it-IT, ja-JP, ko-KR, nb-NO,
@@ -192,6 +199,7 @@ moneyparse format AMOUNT [--currency C] [--locale L] [--style symbol|code|plain]
 moneyparse currency [CODE ...]
 ```
 
-`find` prints tab-separated `start end amount currency text` lines (or JSON).
-Output is UTF-8. Errors go to stderr with exit code 1; `python -m moneyparse` works
-too.
+`find` prints tab-separated `start end amount currency text` lines (or JSON). It accepts
+UTF-8 input of up to 1,000,000 characters, preserving original line endings in offsets.
+Output is UTF-8. Errors exit with code 1, with diagnostics on stderr when it is
+available. `python -m moneyparse` works too.

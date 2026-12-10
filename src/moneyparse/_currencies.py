@@ -20,6 +20,9 @@ class Currency:
             ``0`` for JPY, ``3`` for KWD, ``4`` for CLF), or ``None`` where ISO 4217
             says "N.A." (precious metals, funds such as XDR, the testing code XTS).
         name: Official currency name from the list.
+
+    >>> isinstance(get_currency("EUR"), Currency)
+    True
     """
 
     code: str
@@ -56,7 +59,7 @@ def get_currency(code: str | int) -> Currency:
         UnknownCurrencyError: The code is not in the embedded table.
     """
     if isinstance(code, bool) or not isinstance(code, (int, str)):
-        raise UnknownCurrencyError(f"unknown ISO 4217 currency: {code!r}")
+        raise UnknownCurrencyError("unknown ISO 4217 currency")
     if isinstance(code, int):
         found = _BY_NUMERIC.get(f"{code:03d}") if 0 <= code <= 999 else None
     else:
@@ -66,7 +69,7 @@ def get_currency(code: str | int) -> Currency:
         else:
             found = _BY_CODE.get(key.upper())
     if found is None:
-        raise UnknownCurrencyError(f"unknown ISO 4217 currency: {code!r}")
+        raise UnknownCurrencyError("unknown ISO 4217 currency")
     return found
 
 
@@ -76,5 +79,9 @@ def is_currency_code(code: str) -> bool:
 
 
 def currencies() -> tuple[Currency, ...]:
-    """Return every currency of the embedded ISO 4217 table, sorted by code."""
+    """Return every currency of the embedded ISO 4217 table, sorted by code.
+
+    >>> any(record.code == "EUR" for record in currencies())
+    True
+    """
     return tuple(_BY_CODE[code] for code in sorted(_BY_CODE))

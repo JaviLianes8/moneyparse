@@ -4,31 +4,38 @@ build-backend = "hatchling.build"
 
 [project]
 name = "moneyparse"
-version = "0.2.0"
+version = "1.0.0"
 description = "Parse, find and format money strings as exact Decimal amounts with ISO 4217 currency and CLDR locale rules"
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
-license-files = ["LICENSE"]
+license-files = ["LICENSE", "LICENSE-UNICODE"]
 authors = [{ name = "Javier Lianes", email = "javier@lianes8studio.com" }]
 keywords = ["money", "currency", "parse", "decimal", "iso4217", "cldr", "locale", "price"]
 classifiers = [
-    "Development Status :: 4 - Beta",
+    "Development Status :: 5 - Production/Stable",
     "Intended Audience :: Developers",
     "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "Typing :: Typed",
 ]
 dependencies = []
 
 [project.optional-dependencies]
-dev = ["ruff", "mypy", "pytest", "build", "twine"]
+dev = ["ruff", "mypy", "pytest", "build", "twine", "Babel", "hatchling"]
 
 [project.scripts]
-moneyparse = "moneyparse._cli:main"
+moneyparse = "moneyparse._cli:entrypoint"
 
 [project.urls]
 Homepage = "https://lianes8studio.com"
-Repository = "https://github.com/JaviLianes8/moneyparse"
+Source = "https://github.com/JaviLianes8/moneyparse"
 Issues = "https://github.com/JaviLianes8/moneyparse/issues"
 Changelog = "https://github.com/JaviLianes8/moneyparse/blob/main/CHANGELOG.md"
 LinkedIn = "https://www.linkedin.com/in/jlianes/"
@@ -36,6 +43,11 @@ Funding = "https://buymeacoffee.com/jlianesglrs"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/moneyparse"]
+
+[tool.hatch.build.targets.sdist]
+only-include = ["src/moneyparse", "tests", "README.md", "GUIDE.md", "CHANGELOG.md", "LICENSE", "LICENSE-UNICODE", "pyproject.toml"]
+
+exclude = ["**/__pycache__", "**/*.pyc"]
 
 [tool.ruff]
 line-length = 100

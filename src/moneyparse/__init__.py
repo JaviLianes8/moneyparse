@@ -9,6 +9,9 @@ Main entry points:
 
 Currency data is ISO 4217 (embedded, see :data:`ISO4217_PUBLISHED`); locale data
 is Unicode CLDR 48.2. There are no dependencies and floats are never used.
+
+>>> ISO4217_PUBLISHED
+'2026-09-17'
 """
 
 from __future__ import annotations
@@ -33,7 +36,7 @@ from ._locales import Locale, get_locale, locales
 from ._money import Money
 from ._parse import parse_money
 
-__version__ = "0.2.0"
+__version__ = "1.0.0"
 
 __all__ = [
     "ISO4217_PUBLISHED",
