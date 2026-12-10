@@ -9,7 +9,7 @@ description = "Parse, find and format money strings as exact Decimal amounts wit
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
-license-files = ["LICENSE"]
+license-files = ["LICENSE", "LICENSE-UNICODE"]
 authors = [{ name = "Javier Lianes", email = "javier@lianes8studio.com" }]
 keywords = ["money", "currency", "parse", "decimal", "iso4217", "cldr", "locale", "price"]
 classifiers = [
@@ -45,7 +45,7 @@ Funding = "https://buymeacoffee.com/jlianesglrs"
 packages = ["src/moneyparse"]
 
 [tool.hatch.build.targets.sdist]
-only-include = ["src/moneyparse", "tests", "README.md", "GUIDE.md", "CHANGELOG.md", "LICENSE", "pyproject.toml"]
+only-include = ["src/moneyparse", "tests", "README.md", "GUIDE.md", "CHANGELOG.md", "LICENSE", "LICENSE-UNICODE", "pyproject.toml"]
 
 exclude = ["**/__pycache__", "**/*.pyc"]
 

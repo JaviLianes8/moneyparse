@@ -97,3 +97,5 @@ MIT. See [LICENSE](https://github.com/JaviLianes8/moneyparse/blob/main/LICENSE).
 - LinkedIn: https://www.linkedin.com/in/jlianes/
 
 [Changelog](https://github.com/JaviLianes8/moneyparse/blob/main/CHANGELOG.md)
+
+The currency codes, names and minor-unit facts come from [SIX List One](https://www.six-group.com/dam/download/financial-information/data-center/iso-currrency/lists/list-one.xml). The locale conventions are derived from [Unicode CLDR 48.2.3](https://github.com/unicode-org/cldr-json/tree/48.2.3) under the [Unicode License v3](https://github.com/JaviLianes8/moneyparse/blob/main/LICENSE-UNICODE).
