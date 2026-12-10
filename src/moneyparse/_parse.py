@@ -16,6 +16,9 @@ def parse_money(s: str, *, decimal_comma: bool | None = None) -> tuple[Decimal, 
     or False (dot is the decimal mark, comma groups thousands) to resolve inputs the
     separator convention leaves ambiguous. When left unset the convention is detected,
     and a genuinely ambiguous string raises :class:`MoneyParseError`.
+
+    >>> parse_money("1,25 EUR", decimal_comma=True)
+    (Decimal('1.25'), 'EUR')
     """
     text = s.strip()
     if not text:

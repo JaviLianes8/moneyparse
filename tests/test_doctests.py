@@ -11,6 +11,10 @@ import pytest
 import moneyparse
 
 MODULES = [
+    "moneyparse",
+    "moneyparse._errors",
+    "moneyparse._locales",
+    "moneyparse._parse",
     "moneyparse._currencies",
     "moneyparse._engine",
     "moneyparse._find",

@@ -112,6 +112,9 @@ class Locale:
             ``currencyDecimal``; ``.`` in fr-CH, else the same as ``decimal``).
         currency_group: Grouping separator inside currency amounts (CLDR
             ``currencyGroup``; ``.`` in de-AT, else the same as ``group``).
+
+    >>> isinstance(get_locale("fr-FR"), Locale)
+    True
     """
 
     tag: str
@@ -171,6 +174,9 @@ def get_locale(tag: str) -> Locale:
 
     Raises:
         UnknownLocaleError: No embedded data for the tag.
+
+    >>> get_locale("en-us").currency
+    'USD'
     """
     key = tag.strip().replace("_", "-").lower()
     found = _BY_TAG.get(key) or (_BY_LANGUAGE.get(key) if "-" not in key else None)
@@ -180,5 +186,9 @@ def get_locale(tag: str) -> Locale:
 
 
 def locales() -> tuple[str, ...]:
-    """Return the tags of every embedded locale, sorted."""
+    """Return the tags of every embedded locale, sorted.
+
+    >>> "de-DE" in locales()
+    True
+    """
     return tuple(sorted(locale.tag for locale in _BY_TAG.values()))

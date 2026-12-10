@@ -20,6 +20,9 @@ class Currency:
             ``0`` for JPY, ``3`` for KWD, ``4`` for CLF), or ``None`` where ISO 4217
             says "N.A." (precious metals, funds such as XDR, the testing code XTS).
         name: Official currency name from the list.
+
+    >>> isinstance(get_currency("EUR"), Currency)
+    True
     """
 
     code: str
@@ -76,5 +79,9 @@ def is_currency_code(code: str) -> bool:
 
 
 def currencies() -> tuple[Currency, ...]:
-    """Return every currency of the embedded ISO 4217 table, sorted by code."""
+    """Return every currency of the embedded ISO 4217 table, sorted by code.
+
+    >>> any(record.code == "EUR" for record in currencies())
+    True
+    """
     return tuple(_BY_CODE[code] for code in sorted(_BY_CODE))
