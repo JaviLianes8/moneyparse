@@ -49,6 +49,11 @@ class AmbiguousSeparatorError(MoneyParseError):
         super().__init__(message)
         self.separator = separator
 
+    def __reduce__(
+        self,
+    ) -> tuple[type[AmbiguousSeparatorError], tuple[object, ...], dict[str, object]]:
+        return type(self), self.args, self.__dict__
+
 
 class AmbiguousCurrencyError(MoneyParseError):
     """A currency symbol maps to several currencies and no hint chose one.
@@ -69,6 +74,11 @@ class AmbiguousCurrencyError(MoneyParseError):
         super().__init__(
             f"currency symbol {symbol!r} is ambiguous ({shown}): pass currency= or locale="
         )
+
+    def __reduce__(
+        self,
+    ) -> tuple[type[AmbiguousCurrencyError], tuple[str, tuple[str, ...]], dict[str, object]]:
+        return type(self), (self.symbol, self.candidates), self.__dict__
 
 
 class CurrencyConflictError(MoneyParseError):

@@ -79,12 +79,10 @@ parse_money("$1,234.56")  # (Decimal('1234.56'), 'USD')
 
 ## Why
 
-Amounts arrive as strings from invoices, spreadsheets, scraped pages and user input,
-in whatever locale wrote them. `py-moneyed` models money but does not parse locale
-strings; `babel` formats and parses numbers but is heavy, does not find amounts in
-text and leaves currency symbols to you; `price-parser` targets scraped text and
-returns floats, which lose cents. `moneyparse` turns money text into an exact
-`Decimal` plus its currency, refuses to guess, and writes it back.
+Use [price-parser](https://pypi.org/project/price-parser/) when you want to extract a price and keep the currency symbol as written. Its amount is a `Decimal`, too.
+Use `moneyparse` when you need an ISO currency code, a clear error for ambiguous input,
+or a round trip through a specific locale. For example, `parse("$12.50", locale="en-CA")`
+resolves the dollar sign to CAD; the same string without a currency or locale is ambiguous.
 
 ## License
 

@@ -16,6 +16,9 @@ their 0.2 interfaces. The package has no runtime dependencies.
 - Rejected amounts, locale tags and currency codes no longer appear in parser
   diagnostics. Errors retain their existing exception types.
 - Splitting an amount across many recipients sums the allocation weights once.
+- The CLI preserves input offsets across CRLF, and rejects invalid UTF-8 or input
+  above 1,000,000 characters without reporting their contents.
+- The two ambiguity exceptions retain their type and fields when pickled.
 
 ## [0.2.0] - 2026-10-12
 

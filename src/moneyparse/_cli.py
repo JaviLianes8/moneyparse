@@ -17,6 +17,8 @@ from ._find import find_money
 from ._format import format_money
 from ._money import Money
 
+_MAX_FIND_CHARS = 1_000_000
+
 _EXAMPLES = """\
 examples:
   moneyparse parse "1.234,56 EUR"
@@ -37,7 +39,7 @@ class _Parser(argparse.ArgumentParser):
 
     def error(self, message: str) -> NoReturn:
         self.print_usage(sys.stderr)
-        self.exit(1, f"{self.prog}: error: {message}\n")
+        self.exit(1, f"{self.prog}: error: invalid arguments (see --help)\n")
 
 
 def _add_reading_options(sub: argparse.ArgumentParser) -> None:
@@ -106,8 +108,14 @@ def _cmd_parse(args: argparse.Namespace) -> str:
 
 
 def _cmd_find(args: argparse.Namespace) -> str:
+    try:
+        text = sys.stdin.read(_MAX_FIND_CHARS + 1)
+    except UnicodeDecodeError:
+        raise MoneyError("standard input is not valid UTF-8") from None
+    if len(text) > _MAX_FIND_CHARS:
+        raise MoneyError("standard input exceeds 1,000,000 characters")
     matches = find_money(
-        sys.stdin.read(),
+        text,
         require_currency=not args.any,
         errors="skip" if args.skip_errors else "raise",
         **_reading(args),
@@ -155,7 +163,10 @@ def _utf8_streams() -> None:
     for stream in (sys.stdin, sys.stdout, sys.stderr):
         reconfigure = getattr(stream, "reconfigure", None)
         if reconfigure is not None:
-            reconfigure(encoding="utf-8")
+            if stream is sys.stdin:
+                reconfigure(encoding="utf-8", errors="strict", newline="")
+            else:
+                reconfigure(encoding="utf-8")
 
 
 def main(argv: Sequence[str] | None = None) -> int:
