@@ -1,5 +1,7 @@
 # moneyparse
 
+[![Lianes8 Certified](https://lianes8studio.com/certified/lianes8-certified-badge.svg)](https://lianes8studio.com/certified)
+
 Parse, find and format money strings as exact `Decimal` amounts with their ISO 4217
 currency. It reads `1.234,56 €`, `$1,234.56`, `CHF-1'234.50`, `(1,234.00)`,
 `₹1,23,45,678.90` and `1 234,56 kr`, finds amounts inside free text with their
