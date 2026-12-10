@@ -65,7 +65,7 @@ Errors go to stderr with exit code 1. `moneyparse --help` lists every option.
 
 ## Learn more
 
-[GUIDE.md](GUIDE.md) covers every option: locales, explicit separators, negatives,
+[GUIDE.md](https://github.com/JaviLianes8/moneyparse/blob/main/GUIDE.md) covers every option: locales, explicit separators, negatives,
 magnitude suffixes, minor units, finding amounts in text, formatting, the `Money`
 type, the error hierarchy and where the data comes from.
 
@@ -88,10 +88,12 @@ returns floats, which lose cents. `moneyparse` turns money text into an exact
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT. See [LICENSE](https://github.com/JaviLianes8/moneyparse/blob/main/LICENSE).
 
 ## Links
 
 - Website: https://lianes8studio.com
 - GitHub: https://github.com/JaviLianes8
 - LinkedIn: https://www.linkedin.com/in/jlianes/
+
+[Changelog](https://github.com/JaviLianes8/moneyparse/blob/main/CHANGELOG.md)

@@ -33,7 +33,7 @@ from ._locales import Locale, get_locale, locales
 from ._money import Money
 from ._parse import parse_money
 
-__version__ = "0.2.0"
+__version__ = "1.0.0"
 
 __all__ = [
     "ISO4217_PUBLISHED",
