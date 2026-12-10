@@ -11,7 +11,7 @@ from moneyparse import Money, MoneyParseError, find_money, format_money, parse
 def test_synthetic_amounts_keep_every_cent_and_span() -> None:
     rng = Random(64819)
     for _ in range(500):
-        cents = rng.randint(-10**12, 10**12)
+        cents = rng.randint(-(10**12), 10**12)
         sign = "-" if cents < 0 else ""
         major, minor = divmod(abs(cents), 100)
         expected = Decimal(f"{sign}{major}.{minor:02}")
@@ -21,7 +21,7 @@ def test_synthetic_amounts_keep_every_cent_and_span() -> None:
         rendered = format_money(amount, locale=locale)
         assert parse(rendered, locale=locale, currency="EUR").amount == expected
         sample = f"fee: {rendered}; end"
-        match, = find_money(sample, locale=locale, currency="EUR")
+        (match,) = find_money(sample, locale=locale, currency="EUR")
         assert sample[match.start : match.end] == match.text == rendered
         assert match.money.to_minor() == cents
 
