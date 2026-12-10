@@ -47,6 +47,8 @@ packages = ["src/moneyparse"]
 [tool.hatch.build.targets.sdist]
 only-include = ["src/moneyparse", "tests", "README.md", "GUIDE.md", "CHANGELOG.md", "LICENSE", "pyproject.toml"]
 
+exclude = ["**/__pycache__", "**/*.pyc"]
+
 [tool.ruff]
 line-length = 100
 target-version = "py310"

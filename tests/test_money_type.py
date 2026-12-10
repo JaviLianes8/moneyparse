@@ -33,7 +33,7 @@ def test_floats_and_other_types_are_refused(bad: object) -> None:
 @pytest.mark.parametrize("bad", ["nan", "inf", "-Infinity", "1,5", "abc"])
 def test_non_finite_or_non_decimal_text_is_refused(bad: str) -> None:
     with pytest.raises(MoneyError):
-        Money(bad)  # type: ignore[arg-type]
+        Money(bad)
 
 
 def test_unknown_or_numeric_currency_is_refused() -> None:

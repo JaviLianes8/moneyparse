@@ -50,12 +50,13 @@ class Money:
     amount: Decimal
     currency: str | None = None
 
-    def __post_init__(self) -> None:
-        object.__setattr__(self, "amount", _to_decimal(self.amount))
-        if self.currency is not None:
-            if not isinstance(self.currency, str) or self.currency.isdigit():
+    def __init__(self, amount: int | str | Decimal, currency: str | None = None) -> None:
+        object.__setattr__(self, "amount", _to_decimal(amount))
+        if currency is not None:
+            if not isinstance(currency, str) or currency.isdigit():
                 raise MoneyError("currency must be an alphabetic ISO code")
-            object.__setattr__(self, "currency", get_currency(self.currency).code)
+            currency = get_currency(currency).code
+        object.__setattr__(self, "currency", currency)
 
     def _same(self, other: object, op: str) -> Money:
         if not isinstance(other, Money):
